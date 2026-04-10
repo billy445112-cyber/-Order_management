@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CSS 滾動動畫</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+        }
+        
+        .section {
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .animate-on-scroll {
+            opacity: 0;
+            transform: translateY(50px);
+            transition: all 0.8s ease-out;
+        }
+        
+        .animate-on-scroll.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        .box {
+            width: 300px;
+            height: 200px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 2em;
+        }
+    </style>
+</head>
+<body>
+    <div class="section">
+        <img src="images/cat-5.jpg" alt="往下滾動" class="hero-image">
+    </div>
+       
+    <div class="section">
+        <div class="box animate-on-scroll">
+            <img src="images/cat-6.jpg" alt="動畫原素1" class="hero-image">
+        </div>
+    </div>
+    
+    <div class="section">
+        <div class="box animate-on-scroll">
+            <img src="images/cat-7.jpg" alt="動畫原素2" class="hero-image">
+        </div>
+    </div>
+    
+    <div class="section">
+        <div class="box animate-on-scroll">
+            <img src="images/cat-4.jpg" alt="動畫原素4" class="hero-image">
+        </div>
+    </div>
+
+    <script>
+        // Intersection Observer API
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, {
+            threshold: 0.2  // 當 10% 進入視窗時觸發
+        });
+        
+        // 觀察所有需要動畫的元素
+        document.querySelectorAll('.animate-on-scroll').forEach((el) => {
+            observer.observe(el);
+        });
+    </script>
+</body>
+</html>

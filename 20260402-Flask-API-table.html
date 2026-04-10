@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>訂單管理明細</title>
+    <link rel="stylesheet" href="css/bootstrap.min.css">
+    <link rel="stylesheet" href="css/mycss01.css">
+    <link rel="stylesheet" href="css/table-rwd.css">
+</head>
+<body>
+   <nav class="navbar navbar-expand-lg bg-dark navbar-dark">
+        <div class="container-fluid">
+            <a class="navbar-brand fw-900 text-warning" href="#">CRUD</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
+                data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false"
+                aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarSupportedContent">
+                <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                    <li class="nav-item">
+                        <a class="nav-link" aria-current="page" href="#">首頁</a>
+                    </li>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle active" href="#" role="button" data-bs-toggle="dropdown"
+                            aria-expanded="false">
+                            產品維護
+                        </a>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item active" href="20260310-CRUD-index.html">新增產品</a></li>
+                            <li><a class="dropdown-item" href="20260310-CRUD-showTable.html">產品列表</a></li>
+                            <li><a class="dropdown-item" target="_blank" href="20260402-Flask-API.html">新增產品(Flask API)</a></li>
+                            <li><a class="dropdown-item" target="_blank"  href="20260402-Flask-API-table.html">產品列表(Flask API)</a></li>
+                            <li><a class="dropdown-item active" href="20260407-Flask-API_SQLite.html">新增產品(SQLite)</a></li>
+                            <li><a class="dropdown-item" href="20260407-Flask-API-table_SQLite.html">產品列表(SQLite)</a></li>                            
+                        </ul>
+                    </li>
+                </ul>
+                <form class="d-flex" role="search">
+                    <input class="form-control me-2" type="search" placeholder="Search" aria-label="Search">
+                    <button class="btn btn-outline-success" type="submit">Search</button>
+                </form>
+            </div>
+        </div>
+    </nav>
+
+
+     <!-- ========================================================訂單管理================================================== -->
+    <div class="title-01 text-center">訂單管理</div>
+    <div class="container">
+        <table class="table table-rwd">
+            <thead class="table-primary">
+                <tr>
+                    <td>產品編號</td>                    
+                    <td>產品名稱</td>
+                    <td>產品價格</td>                    
+                    <td>產品備註</td>
+                    <td>功能</td>
+                </tr>
+            </thead>
+            <tbody id="tbody">
+                <tr>
+                    <td data-th="產品編號"><span>001</span></td>
+                    <td data-th="產品名稱"><span>蛋糕</span></td>
+                    <td data-th="產品價格"><span>100</span></td>
+                    <td data-th="產品備註">
+                        <span>高度特色好看幹部腦袋，警方外掛指定在他設計從而類型渠道情形人氣資本影視。</span>
+                    </td>
+                    <td data-th="功能">
+                        <button class="btn btn-warning btn-update" data-id="${item.id}">更新</button>
+                        <button class="btn btn-danger btn-delete" data-id="${item.id}">刪除</button>
+                    </td>    
+                </td>
+                </tr>
+            </tbody>
+            </tbody>
+        </table>
+    </div>
+    <!-- ========================================================更新用Modal================================================== -->
+    <div class="modal fade" id="updateModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header bg-primary">
+                    <h5 class="modal-title text-white">更新產品</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label>品名</label>
+                        <input type="text" class="form-control" id="modal_pname">
+                    </div>
+                    <div class="mb-3">
+                        <label>價格</label>
+                        <input type="number" class="form-control" id="modal_price">
+                    </div>
+                    <div class="mb-3">
+                        <label>描述</label>
+                        <input type="text" class="form-control" id="modal_description">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                    <button type="button" class="btn btn-primary" id="modal_ok_btn">確認更新</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/bootstrap.bundle.min.js"></script>
+    <script src="js/jquery-4.0.0.min.js"></script>
+    <script>    
+    function renderTable(data) {
+        $("#tbody").empty();
+        data.forEach(function(item) {
+            let strHTML = `<tr>
+                <td data-th="產品編號"><span>${item.id}</span></td>
+                <td data-th="產品名稱"><span>${item.name}</span></td>
+                <td data-th="產品價格"><span>${item.price}</span></td>
+                <td data-th="產品備註"><span>${item.description}</span></td>
+                <td data-th="功能">
+                    <button class="btn btn-warning btn-update" data-id="${item.id}" data-name="${item.name}" data-price="${item.price}">更新</button>
+                    <button class="btn btn-danger btn-delete" data-id="${item.id}">刪除</button>
+                </td>
+            </tr>`;
+            $("#tbody").append(strHTML);
+        });
+    }
+
+    // ===================================================✅ 讀取================================================================
+    $(function() {
+        $.ajax({
+            type: "GET",
+            url: "http://127.0.0.1:5000/products",
+            dataType: "json",
+            success: function(data) {
+                renderTable(data.products);
+            },
+            error: function() {
+                console.log("讀取失敗");
+            }
+        });
+    });
+
+    // ===================================================✅ 新增=================================================================
+    $(function() {
+        $("#ok_btn").click(function() {            
+            let jsonData = {
+                "name": $("#pname").val(),
+                "price": Number($("#price").val()),
+                "description": $("#description").val()
+            };
+            $.ajax({
+                type: "POST",
+                url: "http://127.0.0.1:5000/products",
+                contentType: "application/json; charset=utf-8",
+                data: JSON.stringify(jsonData),
+                dataType: "json",
+                success: function(data) {
+                    renderTable(data.products);
+                    $("#pname").val("");        // 清空品名
+                    $("#price").val("");        // 清空價格
+                    $("#description").val(""); //  清空描述
+                },
+                error: function() {
+                    console.log("新增失敗");
+                }
+            });
+        });
+    });
+
+    // ========================================================✅ 刪除=============================================================
+    $(function() {
+        $("#tbody").on("click", ".btn-delete", function() {
+            let productId = parseInt($(this).data("id"));
+            console.log("刪除產品 id：" + productId);
+            $.ajax({
+                type: "DELETE",
+                url: "http://127.0.0.1:5000/products/" + productId,
+                dataType: "json",
+                success: function(data) {
+                    renderTable(data.products);
+                },
+                error: function() {
+                    console.log("刪除失敗");
+                }
+            });
+        });
+    });
+
+    // =========================================================✅ 更新============================================================
+   
+    $(function() {
+        // 點更新按鈕 → 把資料填入 Modal 並開啟
+        $("#tbody").on("click", ".btn-update", 
+        function() {
+            let productId = parseInt($(this).data("id"));
+            let row = $(this).closest("tr");
+
+            $("#modal_pname").val(row.find("td:eq(1) span").text());
+            $("#modal_price").val(row.find("td:eq(2) span").text());
+            $("#modal_description").val(row.find("td:eq(3) span").text());
+
+            // 把 id 存在確認按鈕上
+            $("#modal_ok_btn").data("edit-id", productId);
+
+            // 開啟 Modal
+            let modal = new bootstrap.Modal(document.getElementById("updateModal"));
+            modal.show();
+        });
+
+        // 點確認更新 → 送出 PUT
+        $("#modal_ok_btn").click(function() {
+            let productId = $(this).data("edit-id");
+
+            let jsonData = {
+                "name": $("#modal_pname").val(),
+                "price": Number($("#modal_price").val()),
+                "description": $("#modal_description").val()
+            };
+
+            $.ajax({
+                type: "PUT",
+                url: "http://127.0.0.1:5000/products/" + productId,
+                contentType: "application/json; charset=utf-8",
+                data: JSON.stringify(jsonData),
+                dataType: "json",
+                success: function() {
+                    $.ajax({
+                        type: "GET",
+                        url: "http://127.0.0.1:5000/products",
+                        dataType: "json",
+                        success: function(res) {
+                            renderTable(res.products);
+                        }
+                    });
+                    // 關閉 Modal
+                    bootstrap.Modal.getInstance(document.getElementById("updateModal")).hide();
+                },
+                error: function() {
+                    console.log("更新失敗");
+                }
+            });
+        });
+    });
+    </script>
+</body>
+</html>
